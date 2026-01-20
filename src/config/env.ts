@@ -5,12 +5,16 @@ interface EnvVars {
    PORT: number;
    STRIPE_SECRET_KEY: string;
    ENDPOINT_SECRET: string;
+   SUCCESS_URL: string;
+   CANCELLED_URL: string;
 }
 
 const envSchema  = joi.object({
    PORT: joi.number().required(),
    STRIPE_SECRET_KEY: joi.string().required(),
    ENDPOINT_SECRET: joi.string().required(),
+   SUCCESS_URL:  joi.string().required(),
+   CANCELLED_URL:  joi.string().required(),
 }).unknown(true);
 
 
@@ -26,4 +30,6 @@ export const env: EnvVars = {
    PORT: value.PORT,
    STRIPE_SECRET_KEY: value.STRIPE_SECRET_KEY,
    ENDPOINT_SECRET: value.ENDPOINT_SECRET,
+   SUCCESS_URL:   value.SUCCESS_URL,
+   CANCELLED_URL: value.CANCELLED_URL
 }

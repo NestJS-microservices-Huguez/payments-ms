@@ -31,8 +31,8 @@ export class PaymentsService {
          },
          line_items,
          mode: 'payment',
-         success_url: 'http://localhost:3003/api/payments/success',
-         cancel_url: 'http://localhost:3003/api/payments/cancelled'
+         success_url: env.SUCCESS_URL,
+         cancel_url:  env.CANCELLED_URL
       })
 
       return session

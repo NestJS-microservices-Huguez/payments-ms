@@ -29,7 +29,10 @@ $ npm install
 
 3.- rename ```.env.template``` to ```.env``` and write variables
 ```
-PORT = *******
+PORT              = *******
+SUCCESS_URL       = *******
+CANCELLED_URL     = *******
+STRIPE_SECRET_KEY = *******
 ```
 
 4.- Run the service in development
