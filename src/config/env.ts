@@ -7,6 +7,7 @@ interface EnvVars {
    ENDPOINT_SECRET: string;
    SUCCESS_URL: string;
    CANCELLED_URL: string;
+   NATS_SERVERS: string;
 }
 
 const envSchema  = joi.object({
@@ -15,6 +16,7 @@ const envSchema  = joi.object({
    ENDPOINT_SECRET: joi.string().required(),
    SUCCESS_URL:  joi.string().required(),
    CANCELLED_URL:  joi.string().required(),
+   NATS_SERVERS:   joi.string().required(),
 }).unknown(true);
 
 
@@ -31,5 +33,6 @@ export const env: EnvVars = {
    STRIPE_SECRET_KEY: value.STRIPE_SECRET_KEY,
    ENDPOINT_SECRET: value.ENDPOINT_SECRET,
    SUCCESS_URL:   value.SUCCESS_URL,
-   CANCELLED_URL: value.CANCELLED_URL
+   CANCELLED_URL: value.CANCELLED_URL,
+   NATS_SERVERS: value.NATS_SERVERS,
 }

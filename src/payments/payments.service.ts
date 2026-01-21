@@ -1,13 +1,20 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, Logger, Session } from '@nestjs/common';
 import express from 'express';
-import { env } from 'src/config';
+import { env, NATS_SERVICES } from 'src/config';
 import Stripe from 'stripe';
 import { PaymentSessionDTO } from './dto';
+import { ClientProxy } from '@nestjs/microservices';
 
 @Injectable()
 export class PaymentsService {
 
    private readonly stripe = new Stripe(env.STRIPE_SECRET_KEY)
+   private readonly logger = new Logger("PaymentsService");
+   
+   constructor(
+      @Inject(NATS_SERVICES)
+      private readonly client: ClientProxy,
+   ){}
 
    async createPaymentSession(paymentSessionDTO: PaymentSessionDTO) {
       const { currency, items, orderId } = paymentSessionDTO
@@ -35,7 +42,11 @@ export class PaymentsService {
          cancel_url:  env.CANCELLED_URL
       })
 
-      return session
+      return {
+         url: session.url,
+         cancelled_url: session.cancel_url,
+         success_url: session.success_url,
+      }
    }
 
    async webhook(req: express.Request, res: express.Response) {
@@ -58,17 +69,23 @@ export class PaymentsService {
       } catch (err) {
          return res
       }
+      
+      this.logger.log({ event });
 
       switch (event.type) {
          case 'charge.succeeded':
-            const charge = event.data
+            const charge = event.data.object
 
-            console.log({
-               orderId: charge.object.metadata.orderId,
-               metadata: charge.object.metadata,
-            });
+            const payload = {
+               stripePaymentId: charge.id,
+               orderId: charge.metadata.orderId,
+               receiptUrl: charge.receipt_url,
+            }
+
+            this.logger.log({ payload });
+
+            this.client.emit( "payment.succeed", payload )
             break;
-
          default:
             console.log(`Event ${event.type} not handled`);
       }
